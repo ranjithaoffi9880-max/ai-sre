@@ -1,4 +1,3 @@
-from datetime import datetime, timezone
 import sys
 import time
 
@@ -6,7 +5,9 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from app.critic import analyze_incident, run_critic
 from app.main import load_database_url
+from app.telemetry import fetch_telemetry
 
 POLL_INTERVAL_SECONDS = 2
 
@@ -93,30 +94,56 @@ def process_job(db_url: str, job: dict) -> None:
             },
         )
 
-        report = {
-            "incident_id": str(incident["id"]),
-            "service": incident["service"],
-            "alertname": incident["alertname"],
-            "severity": incident["severity"],
-            "summary": incident["summary"],
-            "status": "triaged",
-            "root_cause": "pending telemetry check",
-            "evidence": [
-                f"Alert {incident['alertname']} firing on service "
-                f"'{incident['service']}' with severity '{incident['severity']}'."
-            ],
-            "next_steps": [
-                "Check recent deployments and rollouts",
-                "Inspect error rates, latency, and logs",
-            ],
-            "generated_at": datetime.now(timezone.utc).isoformat(),
-        }
+        telemetry = fetch_telemetry(incident)
+        save_checkpoint(
+            conn,
+            incident_id,
+            "telemetry_fetched",
+            {
+                "source_status": telemetry["source_status"],
+                "http_status": telemetry["http_status"],
+                "deployments": len(telemetry["deployments"]),
+                "logs": len(telemetry["logs"]),
+            },
+        )
+
+        report = analyze_incident(incident, telemetry)
+        save_checkpoint(
+            conn,
+            incident_id,
+            "analysis_completed",
+            {
+                "assessment": report["assessment"],
+                "confidence": report["confidence"],
+            },
+        )
+
+        critic = run_critic(report, telemetry)
+        report["critic"] = critic
+        report["status"] = (
+            "reviewed" if critic["verdict"] == "pass" else "needs_review"
+        )
+        save_checkpoint(
+            conn,
+            incident_id,
+            "critic_reviewed",
+            {
+                "verdict": critic["verdict"],
+                "checks_passed": critic["checks_passed"],
+                "checks_total": critic["checks_total"],
+                "auto_repaired": critic["auto_repaired"],
+            },
+        )
 
         save_checkpoint(
             conn,
             incident_id,
             "report_generated",
-            {"status": report["status"], "generated_at": report["generated_at"]},
+            {
+                "status": report["status"],
+                "assessment": report["assessment"],
+                "generated_at": report["generated_at"],
+            },
         )
 
         conn.execute(
