@@ -5,7 +5,8 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from app.critic import analyze_incident, run_critic
+from app.critic import run_critic
+from app.llm_analyzer import analyze_with_fallback
 from app.main import load_database_url
 from app.telemetry import fetch_telemetry
 
@@ -107,7 +108,7 @@ def process_job(db_url: str, job: dict) -> None:
             },
         )
 
-        report = analyze_incident(incident, telemetry)
+        report, analysis_meta = analyze_with_fallback(incident, telemetry)
         save_checkpoint(
             conn,
             incident_id,
@@ -115,6 +116,10 @@ def process_job(db_url: str, job: dict) -> None:
             {
                 "assessment": report["assessment"],
                 "confidence": report["confidence"],
+                "requested_mode": analysis_meta["requested_mode"],
+                "used_mode": analysis_meta["used_mode"],
+                "model": analysis_meta["model"],
+                "fallback_reason": analysis_meta["fallback_reason"],
             },
         )
 
@@ -142,6 +147,7 @@ def process_job(db_url: str, job: dict) -> None:
             {
                 "status": report["status"],
                 "assessment": report["assessment"],
+                "used_mode": analysis_meta["used_mode"],
                 "generated_at": report["generated_at"],
             },
         )
