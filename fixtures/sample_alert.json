@@ -1,0 +1,22 @@
+{
+    "version": "4",
+    "groupKey": "{}:{service=\"payments\"}",
+    "status": "firing",
+    "receiver": "ai-sre-webhook",
+    "alerts": [
+      {
+        "status": "firing",
+        "fingerprint": "a1b2c3d4e5f6",
+        "labels": {
+          "alertname": "HighPaymentFailureRate",
+          "service": "payments",
+          "severity": "critical",
+          "env": "prod"
+        },
+        "annotations": {
+          "summary": "Payment failure rate exceeded 5% for 5m"
+        },
+        "startsAt": "2026-12-25T06:20:00Z"
+      }
+    ]
+  }
