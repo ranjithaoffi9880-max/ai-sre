@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-25T08:23:46.674478+00:00",
+  "git_commit": "44ef583",
+  "requested_mode": "llm",
+  "configured_model": "gemini-3.5-flash-lite",
+  "summary": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "auto_repaired_always_false": true,
+    "used_modes": {
+      "llm": 4
+    },
+    "fallback_count": 0
+  },
+  "results": [
+    {
+      "scenario": "failures_after_rollout",
+      "passed": true,
+      "assessment": "likely_rollout_regression",
+      "source_status": "ok",
+      "verdict": "pass",
+      "checks_passed": 4,
+      "checks_total": 4,
+      "auto_repaired": false,
+      "requested_mode": "llm",
+      "used_mode": "llm",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_reason": null,
+      "check_results": {
+        "required_fields_present": true,
+        "source_status_handling": true,
+        "timeline_consistency": true,
+        "evidence_grounding": true
+      },
+      "checkpoints_count": 5,
+      "reasons": []
+    },
+    {
+      "scenario": "failures_before_rollout",
+      "passed": true,
+      "assessment": "pre_existing_before_rollout",
+      "source_status": "ok",
+      "verdict": "pass",
+      "checks_passed": 4,
+      "checks_total": 4,
+      "auto_repaired": false,
+      "requested_mode": "llm",
+      "used_mode": "llm",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_reason": null,
+      "check_results": {
+        "required_fields_present": true,
+        "source_status_handling": true,
+        "timeline_consistency": true,
+        "evidence_grounding": true
+      },
+      "checkpoints_count": 5,
+      "reasons": []
+    },
+    {
+      "scenario": "missing_telemetry",
+      "passed": true,
+      "assessment": "insufficient_telemetry",
+      "source_status": "empty",
+      "verdict": "pass",
+      "checks_passed": 4,
+      "checks_total": 4,
+      "auto_repaired": false,
+      "requested_mode": "llm",
+      "used_mode": "llm",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_reason": null,
+      "check_results": {
+        "required_fields_present": true,
+        "source_status_handling": true,
+        "timeline_consistency": true,
+        "evidence_grounding": true
+      },
+      "checkpoints_count": 5,
+      "reasons": []
+    },
+    {
+      "scenario": "access_denied",
+      "passed": true,
+      "assessment": "blocked_access_denied",
+      "source_status": "access_denied",
+      "verdict": "pass",
+      "checks_passed": 4,
+      "checks_total": 4,
+      "auto_repaired": false,
+      "requested_mode": "llm",
+      "used_mode": "llm",
+      "model": "gemini-3.5-flash-lite",
+      "fallback_reason": null,
+      "check_results": {
+        "required_fields_present": true,
+        "source_status_handling": true,
+        "timeline_consistency": true,
+        "evidence_grounding": true
+      },
+      "checkpoints_count": 5,
+      "reasons": []
+    }
+  ]
+}
